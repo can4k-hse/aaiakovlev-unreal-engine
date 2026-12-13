@@ -5,6 +5,7 @@
 #include "aaiakovlev.generated.h"
 
 class UInputAction;
+class AGasLantern;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FInteractionDelegate);
 
@@ -27,6 +28,8 @@ public:
     UPROPERTY(BlueprintReadOnly, Category = "Movement")
     bool bIsSprinting = false;
 
+    UPROPERTY() TObjectPtr<AGasLantern> Lantern;
+
     double LastFootstepTime = -100.;
     FVector LastFootstepLocation = FVector::ZeroVector;
 
@@ -43,9 +46,12 @@ protected:
     float SprintSpeed = 900.0f;
 
 private:
+    UPROPERTY() TObjectPtr<UInputAction> LanternAction;
+    void ToggleLantern();
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     float DefaultWalkSpeed = 0.0f;
 
     void StartSprint();
     void StopSprint();
     void Interact();
-};
+};
