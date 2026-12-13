@@ -1,5 +1,7 @@
 #include "NightHUD.h"
 #include "Engine/GameViewportClient.h"
+#include "Engine/Canvas.h"
+#include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Engine/UserInterfaceSettings.h"
 #include "GameFramework/PlayerController.h"
@@ -54,9 +56,9 @@ void ANightHUD::ShowPanel(bool bGameOver)
         Line(INVTEXT("Призрак догнал вас."));
     else
     {
-        Line(INVTEXT("F открывает и закрывает фонарь. Свет выдаёт вас издалека. Держите призрака в луче, чтобы изгнать его. Он продолжит погоню."));
-        Line(INVTEXT("Газа хватит на минуту. Закройте створку, чтобы сберечь запас. У костра вы в безопасности. Нажмите E рядом с огнём для заправки."));
-        Line(INVTEXT("Shift включает спринт. Призрак слышит бег. Если он догонит вас, игра закончится."));
+        Line(INVTEXT("Уничтожь призрака. Нажми F, чтобы включить фонарь, и держи призрака в луче."));
+        Line(INVTEXT("Газа хватит на 5 секунд. Чтобы заправить фонарь, подойди к костру и нажми E."));
+        Line(INVTEXT("Удачи..."));
     }
 
     TSharedPtr<SButton> Action;
@@ -125,4 +127,24 @@ void ANightHUD::EndPlay(const EEndPlayReason::Type Reason)
 {
     ClosePanel();
     Super::EndPlay(Reason);
+}
+
+void ANightHUD::ShowRefillNotice()
+{
+    RefillNoticeUntil = GetWorld()->GetTimeSeconds() + 2.f;
+}
+
+void ANightHUD::DrawHUD()
+{
+    Super::DrawHUD();
+    if (!Canvas || Panel.IsValid() || GetWorld()->GetTimeSeconds() >= RefillNoticeUntil) return;
+    const FString Message = TEXT("Фонарь подзаряжен");
+    const float Scale = FMath::Clamp(Canvas->ClipY / 420.f, 1.f, 3.f);
+    auto* Font = GEngine->GetLargeFont();
+    float Width, Height;
+    GetTextSize(Message, Width, Height, Font, Scale);
+    const float X = (Canvas->ClipX - Width) * .5f;
+    const float Y = Canvas->ClipY * .78f;
+    DrawRect(FLinearColor(.025f,.034f,.05f,.92f), X-12*Scale, Y-6*Scale, Width+24*Scale, Height+12*Scale);
+    DrawText(Message, FLinearColor(1.f,.78f,.42f), X, Y, Font, Scale);
 }

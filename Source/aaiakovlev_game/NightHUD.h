@@ -12,6 +12,8 @@ class AAIAKOVLEV_GAME_API ANightHUD : public AHUD
 
 public:
     void ShowGameOver();
+    void ShowRefillNotice();
+    virtual void DrawHUD() override;
 
 protected:
     virtual void BeginPlay() override;
@@ -21,5 +23,6 @@ private:
     void ShowPanel(bool bGameOver);
     void ClosePanel();
     TSharedPtr<SWidget> Panel;
+    double RefillNoticeUntil = 0.;
     bool bCaught = false;
 };

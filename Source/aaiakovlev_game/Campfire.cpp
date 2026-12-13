@@ -1,5 +1,7 @@
 #include "Campfire.h"
 #include "GasLantern.h"
+#include "NightHUD.h"
+#include "GameFramework/PlayerController.h"
 #include "aaiakovlev.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
@@ -83,7 +85,11 @@ void ACampfire::RefillNearbyLantern()
 {
     if (Visitor.IsValid() && Visitor->Lantern &&
         FVector::DistSquared2D(Visitor->GetActorLocation(),GetActorLocation()) <= FMath::Square(160.f))
+    {
         Visitor->Lantern->Refill();
+        if (auto* PC = Cast<APlayerController>(Visitor->GetController()))
+            if (auto* HUD = Cast<ANightHUD>(PC->GetHUD())) HUD->ShowRefillNotice();
+    }
 }
 bool ACampfire::Shelters(const AActor& Actor)
 {

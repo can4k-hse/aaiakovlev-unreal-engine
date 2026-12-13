@@ -29,7 +29,7 @@ private:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Mantle;
     UPROPERTY() TObjectPtr<USpotLightComponent> Beam;
     UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> Glow;
-    static constexpr float Capacity = 60.f;
+    static constexpr float Capacity = 5.f;
     float Fuel = Capacity;
     float Opening = 0.f;
     bool bOpen = false;
