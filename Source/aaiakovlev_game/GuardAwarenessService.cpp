@@ -7,6 +7,9 @@
 #include "Campfire.h"
 #include "GasLantern.h"
 #include "GhostGuard.h"
+#include "NightHUD.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/PlayerController.h"
 
 UGuardAwarenessService::UGuardAwarenessService()
 {
@@ -47,6 +50,15 @@ void UGuardAwarenessService::TickNode(UBehaviorTreeComponent& Tree, uint8* Memor
             Board->SetValueAsVector(TEXT("ClueLocation"), Player->GetActorLocation());
             Board->SetValueAsObject(TEXT("TargetActor"), Player);
             LastClueTime = Now;
+            // MoveTo finishes within reach of the two capsules.
+            const float Reach = Guard->GetCapsuleComponent()->GetScaledCapsuleRadius()
+                + Player->GetCapsuleComponent()->GetScaledCapsuleRadius() + 55.f;
+            if (!Sheltered && Offset.SizeSquared2D() <= FMath::Square(Reach)
+                && FMath::Abs(Offset.Z) < Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight())
+            {
+                if (auto* PC = Cast<APlayerController>(Player->GetController()))
+                    if (auto* HUD = Cast<ANightHUD>(PC->GetHUD())) HUD->ShowGameOver();
+            }
         }
         else if (Player->LastFootstepTime > LastFootstepHeard && Now - Player->LastFootstepTime <= 0.55
             && FVector::DistSquared(Guard->GetActorLocation(), Player->LastFootstepLocation) <= FMath::Square(1500.f))
