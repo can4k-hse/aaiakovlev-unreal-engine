@@ -56,7 +56,7 @@ void UGuardAwarenessService::TickNode(UBehaviorTreeComponent& Tree, uint8* Memor
             Board->SetValueAsVector(TEXT("ClueLocation"), Player->LastFootstepLocation);
         }
     }
-    Board->SetValueAsBool(TEXT("HoldPosition"), Exposed || (Sheltered && Visible));
+    Board->SetValueAsBool(TEXT("HoldPosition"), Sheltered && Visible);
     if (!Visible) Board->ClearValue(TEXT("TargetActor"));
     if (Now - LastClueTime >= 7.) Board->ClearValue(TEXT("ClueLocation"));
     Guard->GetCharacterMovement()->MaxWalkSpeed = Visible ? 620.f : 260.f;
